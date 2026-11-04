@@ -1,0 +1,93 @@
+"use client"
+
+import Link from "next/link"
+import { Download, Heart, Pause, Play, Plus, Share2, ShoppingBag, X } from "lucide-react"
+
+import { Button } from "@/components/ui/button"
+import { Cover } from "@/components/cover"
+import { usePlayer } from "@/components/player/player-provider"
+import { artistPath, formatTime, songPath } from "@/lib/format"
+import type { Song } from "@/lib/types"
+
+export function TrackTable({
+  songs,
+  empty = "No tracks match that search.",
+  onRemove,
+}: {
+  songs: Song[]
+  empty?: string
+  onRemove?: (song: Song) => void
+}) {
+  const player = usePlayer()
+  const playable = songs.filter((song) => song.mp3)
+
+  if (!playable.length) {
+    return <p className="py-10 text-sm text-muted-foreground">{empty}</p>
+  }
+
+  return (
+    <div className="divide-y divide-white/8">
+      {playable.map((song, index) => {
+        const active = player.current?.id === song.id
+        return (
+          <div
+            key={`${song.id}-${index}`}
+            className={`grid items-center gap-3 px-1 py-2.5 md:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_auto] ${
+              active ? "bg-white/8" : "hover:bg-white/5"
+            }`}
+          >
+            <button
+              className="relative size-12 overflow-hidden rounded-lg"
+              onClick={() => player.play(song, playable)}
+              aria-label={`Play ${song.name}`}
+            >
+              <Cover src={song.thumb || song.image} alt="" className="size-full" />
+              <span className="absolute inset-0 grid place-items-center bg-black/25 text-white opacity-0 transition hover:opacity-100">
+                {active && player.playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+              </span>
+            </button>
+            <div className="min-w-0">
+              <Link href={songPath(song)} className="block truncate text-sm font-medium hover:text-primary">
+                {song.name}
+              </Link>
+              <Link href={artistPath(song.artist)} className="block truncate text-xs text-muted-foreground hover:text-foreground">
+                {song.artist?.text || "Chill Sounds"}
+              </Link>
+            </div>
+            <p className="hidden truncate text-xs text-muted-foreground md:block">
+              {(song.tags || [])
+                .slice(0, 4)
+                .map((tag) => tag.text)
+                .join(" · ")}
+            </p>
+            <p className="hidden text-xs tabular-nums text-muted-foreground md:block">
+              {formatTime(song.length)}
+            </p>
+            <div className="flex justify-end">
+              {onRemove ? (
+                <Button variant="ghost" size="icon-sm" aria-label="Remove" onClick={() => onRemove(song)}>
+                  <X />
+                </Button>
+              ) : null}
+              <Button variant="ghost" size="icon-sm" aria-label="Download" onClick={() => player.download(song)}>
+                <Download />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Save" onClick={() => void player.like(song)}>
+                <Heart />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Add to project" onClick={() => void player.saveToProject(song)}>
+                <Plus />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="Share" onClick={() => void player.share(song)}>
+                <Share2 />
+              </Button>
+              <Button variant="ghost" size="icon-sm" aria-label="License" onClick={() => player.license(song)}>
+                <ShoppingBag />
+              </Button>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}

@@ -23,10 +23,18 @@ function publicBase() {
   return configured
 }
 
+function isSpacesHost(host: string) {
+  return host.endsWith("digitaloceanspaces.com")
+}
+
+function isPrivateBucketHost(host: string) {
+  return host === "chill-sounds-music-catalog.s3.amazonaws.com" || host.startsWith("chill-sounds-music-catalog.s3.")
+}
+
 /**
- * Stored DigitalOcean URLs keep their object keys. Playback and artwork
- * swap the host for the S3 catalog bucket, or for NEXT_PUBLIC_AUDIO_PUBLIC_BASE
- * when that points at CloudFront or another origin.
+ * Files already published on DigitalOcean stay on that public URL.
+ * Private catalog-bucket URLs are rewritten onto the us-east-2 host
+ * and signed before playback.
  */
 export function resolveMediaUrl(value?: string | null) {
   if (!value) return null
@@ -47,6 +55,8 @@ export function resolveMediaUrl(value?: string | null) {
       return relative
     }
   }
+
+  if (isSpacesHost(url.host)) return url.toString()
 
   const regional = regionalBucketUrl(url)
   if (regional) return regional
@@ -90,9 +100,22 @@ export function mediaKey(value?: string | null) {
   }
 }
 
+function needsSignature(value: string) {
+  try {
+    const host = new URL(value).host
+    if (isSpacesHost(host)) return false
+    return isPrivateBucketHost(host)
+  } catch {
+    return true
+  }
+}
+
 export async function signedMediaUrl(value?: string | null) {
-  const key = mediaKey(value)
-  if (!key) return resolveMediaUrl(value)
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!needsSignature(trimmed)) return resolveMediaUrl(trimmed)
+  const key = mediaKey(trimmed)
+  if (!key) return resolveMediaUrl(trimmed)
   const response = await fetch(`/api/media-url?key=${encodeURIComponent(key)}`)
   const data = (await response.json().catch(() => null)) as { url?: string; error?: string } | null
   if (!response.ok || !data?.url) throw new Error(data?.error || "Could not prepare that file")

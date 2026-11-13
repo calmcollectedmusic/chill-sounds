@@ -28,6 +28,43 @@ import type { Project, SessionUser, Song } from "@/lib/types"
 
 const PREVIEW_SECONDS = 30
 
+function filenameFromDisposition(header: string | null) {
+  if (!header) return null
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(header)
+  if (encoded?.[1]) {
+    try {
+      return decodeURIComponent(encoded[1])
+    } catch {
+      return encoded[1]
+    }
+  }
+  const quoted = /filename="([^"]+)"/i.exec(header)
+  if (quoted?.[1]) return quoted[1]
+  const plain = /filename=([^;]+)/i.exec(header)
+  return plain?.[1]?.trim() || null
+}
+
+async function saveDownload(href: string, fallbackName: string) {
+  const response = await fetch(href)
+  const contentType = response.headers.get("content-type") || ""
+  const disposition = response.headers.get("content-disposition") || ""
+  const fileResponse =
+    disposition.toLowerCase().includes("attachment") ||
+    contentType.startsWith("audio/") ||
+    contentType.includes("zip") ||
+    contentType.includes("octet-stream")
+  if (!response.ok || !fileResponse) throw new Error("Couldn't prepare that download")
+  const blob = await response.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = objectUrl
+  link.download = filenameFromDisposition(disposition) || fallbackName
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000)
+}
+
 type PlayerContextValue = {
   user: SessionUser | null
   ready: boolean
@@ -64,6 +101,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const userRef = useRef<SessionUser | null>(null)
   const queueRef = useRef<Song[]>([])
+  const currentRef = useRef<Song | null>(null)
   const [user, setUser] = useState<SessionUser | null>(null)
   const [ready, setReady] = useState(false)
   const [current, setCurrent] = useState<Song | null>(null)
@@ -114,6 +152,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     queueRef.current = queue
   }, [queue])
+  currentRef.current = current
 
   const start = (song: Song, list: Song[]) => {
     const audio = audioRef.current
@@ -121,6 +160,8 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
       toast.error("This track has no stream yet")
       return
     }
+    queueRef.current = list
+    currentRef.current = song
     setQueue(list)
     setCurrent(song)
     setProgress(0)
@@ -138,11 +179,31 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
   const step = (direction: 1 | -1) => {
     const list = queueRef.current
     const audio = audioRef.current
-    if (!audio || !list.length || !current) return
-    const index = list.findIndex((song) => song.id === current.id)
+    const playingNow = currentRef.current
+    if (!audio || !list.length || !playingNow) return
+    const index = list.findIndex((song) => song.id === playingNow.id)
     const nextIndex = (index + direction + list.length) % list.length
     start(list[nextIndex], list)
   }
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
+      if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+      const target = event.target
+      if (
+        target instanceof Element &&
+        target.closest("input, textarea, select, [contenteditable='true'], [role='slider'], [role='textbox']")
+      ) {
+        return
+      }
+      if (!currentRef.current || !queueRef.current.length) return
+      event.preventDefault()
+      step(event.key === "ArrowRight" ? 1 : -1)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [step])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -218,17 +279,15 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           return
         }
         const source = type === "wav" ? song.wav : type === "zip" ? song.zip : song.mp3
-        if (!mediaKey(source)) {
-          window.location.href = `/api/song/download/${song.id}/${type}`
+        if (!source) {
+          toast.error("That file isn't available")
           return
         }
-        void signedMediaUrl(source)
-          .then((url) => {
-            if (url) window.location.href = url
-          })
-          .catch(() => {
-            toast.error("Couldn't prepare that download")
-          })
+        const artist = song.artist?.text || "Chill Sounds"
+        const fallback = `${song.name || "track"} - ${artist}.${type}`.replace(/[\\/:*?"<>|]+/g, " ").trim()
+        void saveDownload(`/api/song/download/${encodeURIComponent(song.id)}/${type}`, fallback).catch(() => {
+          toast.error("Couldn't prepare that download")
+        })
       },
       saveToProject: async (song) => {
         if (!userRef.current) {

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation"
 import { Cover } from "@/components/cover"
 import { PlaySongs } from "@/components/play-songs"
 import { songByPath } from "@/lib/catalog"
+import { artistAlbumPath } from "@/lib/album-path"
 import { artistPath, formatTime } from "@/lib/format"
 
 export async function generateMetadata({
@@ -41,7 +42,7 @@ async function SongContent({
 
   const rows = [
     ["Artist", song.artist?.text, artistPath(song.artist)],
-    ["Album", song.album?.text || song.album?.name, artistPath(song.artist)],
+    ["Album", song.album?.text || song.album?.name, artistAlbumPath(song.artist, song.album)],
     ["Label", song.label, ""],
     ["Length", formatTime(song.length), ""],
     ["BPM", song.bpm ? String(song.bpm) : "", ""],

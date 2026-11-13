@@ -2,10 +2,12 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 
+import { AlbumScroll } from "@/components/album-scroll"
 import { Cover } from "@/components/cover"
 import { PlaySongs } from "@/components/play-songs"
 import { TrackTable } from "@/components/track-table"
 import { artistPage } from "@/lib/catalog"
+import { albumAnchor } from "@/lib/album-path"
 import type { Song } from "@/lib/types"
 
 export async function generateMetadata({
@@ -31,8 +33,32 @@ async function ArtistContent({ params }: { params: Promise<{ id: string }> }) {
   const page = await artistPage(id)
   const artist = page.artist
   if (!artist?.id) notFound()
-  const albums = (page.albums || []).filter((album) => album.songs?.length)
-  const everything = albums.flatMap((album) => album.songs || [])
+  const albumTitle = (album: { name?: string; songs?: Song[] }) => {
+    const titled = album.songs?.find((song) => song.album?.text || song.album?.name)
+    return album.name || titled?.album?.text || titled?.album?.name || "Tracks"
+  }
+  const albums = (page.albums || [])
+    .filter((album) => album.songs?.length)
+    .sort((a, b) => albumTitle(a).localeCompare(albumTitle(b), undefined, { sensitivity: "base" }))
+  const rows = albums.flatMap((album) => {
+    let anchored = false
+    const title = albumTitle(album)
+    return (album.songs || []).map((song) => {
+      const identity = {
+        id: album.id || song.album?.id,
+        slug: song.album?.slug,
+        name: title,
+        text: title,
+      }
+      const anchor = !anchored && song.mp3 ? albumAnchor(identity) : undefined
+      if (anchor) anchored = true
+      return {
+        song: { ...song, album: identity } as Song,
+        anchor,
+      }
+    })
+  })
+  const songs = rows.map((row) => row.song)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -43,29 +69,15 @@ async function ArtistContent({ params }: { params: Promise<{ id: string }> }) {
           <h1 className="mt-2 text-4xl font-semibold tracking-tight">{artist.name}</h1>
           {artist.body ? <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{artist.body}</p> : null}
           <div className="mt-4">
-            <PlaySongs songs={everything} label="Play artist" />
+            <PlaySongs songs={songs} label="Play artist" />
           </div>
         </div>
       </header>
-      {albums.length ? (
-        albums.map((album) => (
-          <section key={album.id || album.name} className="mb-10">
-            <div className="flex items-center gap-4 rounded-2xl bg-white/[0.05] px-4 py-4 ring-1 ring-white/10">
-              <Cover src={album.image} alt="" className="size-16 shrink-0 rounded-lg" />
-              <div className="min-w-0">
-                <p className="text-[11px] tracking-[0.16em] text-primary uppercase">Album</p>
-                <h2 className="truncate text-lg font-medium">{album.name || "Tracks"}</h2>
-                <p className="text-xs text-muted-foreground">{(album.songs || []).length} tracks</p>
-              </div>
-              <div className="ml-auto shrink-0">
-                <PlaySongs songs={album.songs || []} label="Play" />
-              </div>
-            </div>
-            <div className="mt-3 ml-6 border-l border-white/15 pl-4 sm:ml-8">
-              <TrackTable songs={(album.songs || []) as Song[]} />
-            </div>
-          </section>
-        ))
+      {songs.length ? (
+        <>
+          <AlbumScroll />
+          <TrackTable songs={songs} showAlbum rowIds={rows.map((row) => row.anchor)} />
+        </>
       ) : (
         <p className="text-sm text-muted-foreground">No albums are available for this artist.</p>
       )}

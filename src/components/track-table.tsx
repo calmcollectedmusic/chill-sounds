@@ -13,37 +13,46 @@ export function TrackTable({
   songs,
   empty = "No tracks match that search.",
   onRemove,
+  showAlbum = false,
+  rowIds,
 }: {
   songs: Song[]
   empty?: string
   onRemove?: (song: Song) => void
+  showAlbum?: boolean
+  rowIds?: Array<string | undefined>
 }) {
   const player = usePlayer()
-  const playable = songs.filter((song) => song.mp3)
+  const playable = songs.flatMap((song, index) => (song.mp3 ? [{ song, index }] : []))
 
   if (!playable.length) {
     return <p className="py-10 text-sm text-muted-foreground">{empty}</p>
   }
 
+  const queue = playable.map((item) => item.song)
+
   return (
     <div className="divide-y divide-white/8">
-      {playable.map((song, index) => {
+      {playable.map(({ song, index }) => {
         const active = player.current?.id === song.id
         return (
           <div
             key={`${song.id}-${index}`}
-            className={`grid cursor-pointer items-center gap-3 px-1 py-2.5 md:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_auto] ${
-              active ? "bg-white/8" : "hover:bg-white/5"
-            }`}
+            id={rowIds?.[index]}
+            className={`grid cursor-pointer items-center gap-3 px-1 py-2.5 ${
+              showAlbum
+                ? "md:grid-cols-[auto_minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_4.5rem_auto]"
+                : "md:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_auto]"
+            } ${rowIds?.[index] ? "scroll-mt-20" : ""} ${active ? "bg-white/8" : "hover:bg-white/5"}`}
             onClick={(event) => {
               const target = event.target
               if (!(target instanceof Element) || target.closest("a, button")) return
-              player.play(song, playable)
+              player.play(song, queue)
             }}
           >
             <button
               className="relative size-12 overflow-hidden rounded-lg"
-              onClick={() => player.play(song, playable)}
+              onClick={() => player.play(song, queue)}
               aria-label={`Play ${song.name}`}
             >
               <Cover src={song.thumb || song.image} alt="" className="size-full" />
@@ -58,7 +67,17 @@ export function TrackTable({
               <Link href={artistPath(song.artist)} className="block w-fit max-w-full truncate text-xs text-muted-foreground hover:text-foreground">
                 {song.artist?.text || "Chill Sounds"}
               </Link>
+              {showAlbum ? (
+                <p className="truncate text-xs text-muted-foreground md:hidden">
+                  {song.album?.text || song.album?.name}
+                </p>
+              ) : null}
             </div>
+            {showAlbum ? (
+              <p className="hidden truncate text-xs text-muted-foreground md:block">
+                {song.album?.text || song.album?.name}
+              </p>
+            ) : null}
             <p className="hidden truncate text-xs text-muted-foreground md:block">
               {(song.tags || [])
                 .slice(0, 4)

@@ -48,8 +48,29 @@ export function resolveMediaUrl(value?: string | null) {
     }
   }
 
+  const regional = regionalBucketUrl(url)
+  if (regional) return regional
   if (!base || !rewriteHosts().includes(url.host)) return url.toString()
   return `${base}${url.pathname}${url.search}`
+}
+
+function regionalBucketUrl(url: URL) {
+  const bucket = "chill-sounds-music-catalog"
+  const virtual = new Set([
+    `${bucket}.s3.amazonaws.com`,
+    `${bucket}.s3.us-east-1.amazonaws.com`,
+    `${bucket}.s3.dualstack.us-east-1.amazonaws.com`,
+  ])
+  if (virtual.has(url.host)) return `${S3_ORIGIN}${url.pathname}${url.search}`
+  const pathStyle = new Set([
+    "s3.amazonaws.com",
+    "s3.us-east-1.amazonaws.com",
+    "s3.dualstack.us-east-1.amazonaws.com",
+  ])
+  if (!pathStyle.has(url.host)) return null
+  const prefix = `/${bucket}`
+  const path = url.pathname === prefix || url.pathname.startsWith(`${prefix}/`) ? url.pathname.slice(prefix.length) : url.pathname
+  return `${S3_ORIGIN}${path || "/"}${url.search}`
 }
 
 export function artworkUrl(song: { thumb?: string | null; image?: string | null }) {

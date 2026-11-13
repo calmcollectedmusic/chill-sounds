@@ -17,8 +17,10 @@ export async function getPresignedFileUrl(fileKey: string, expiresInSeconds = 30
   if (!accessKeyId || !secretAccessKey) {
     throw new Error("Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY")
   }
+  const region = "us-east-2"
   const client = new S3Client({
-    region: process.env.AWS_REGION || process.env.AWS_S3_REGION || "us-east-2",
+    region,
+    endpoint: "https://s3.us-east-2.amazonaws.com",
     credentials: { accessKeyId, secretAccessKey },
   })
   const command = new GetObjectCommand({

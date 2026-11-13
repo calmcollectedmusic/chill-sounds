@@ -12,11 +12,11 @@ import {
   Volume2,
 } from "lucide-react"
 
+import { Cover } from "@/components/cover"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { usePlayer } from "@/components/player/player-provider"
 import { formatTime } from "@/lib/format"
-import { artworkUrl } from "@/lib/storage"
 
 function first(value: number | readonly number[]) {
   return Array.isArray(value) ? value[0] : value
@@ -31,11 +31,7 @@ export function PlayerBar() {
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 backdrop-blur-xl">
       <div className="mx-auto grid max-w-7xl items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1.1fr)_minmax(220px,1.4fr)_auto]">
         <div className="flex min-w-0 items-center gap-3">
-          <img
-            src={artworkUrl(song)}
-            alt=""
-            className="size-12 rounded-lg object-cover"
-          />
+          <Cover src={song.thumb || song.image} alt="" className="size-12 shrink-0 rounded-lg" />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{song.name}</p>
             <p className="truncate text-xs text-muted-foreground">

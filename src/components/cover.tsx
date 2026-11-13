@@ -16,8 +16,11 @@ export function Cover({
 }) {
   const [failed, setFailed] = useState(false)
   const [signed, setSigned] = useState<string | null>(null)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
+    setFailed(false)
+    setReady(false)
     const key = mediaKey(src)
     if (!key) {
       setSigned(null)
@@ -36,13 +39,29 @@ export function Cover({
     }
   }, [src])
 
-  const url = failed ? "/cover.svg" : signed || (mediaKey(src) ? "/cover.svg" : resolveMediaUrl(src) || "/cover.svg")
+  const direct = mediaKey(src) ? null : resolveMediaUrl(src)
+  const url = failed ? null : signed || direct
+
   return (
-    <img
-      src={url}
-      alt={alt}
-      className={cn("bg-muted object-cover", className)}
-      onError={() => setFailed(true)}
-    />
+    <span className={cn("relative block overflow-hidden bg-muted", className)}>
+      {url ? (
+        <img
+          src={url}
+          alt={alt}
+          ref={(node) => {
+            if (node?.complete && node.naturalWidth > 0) setReady(true)
+          }}
+          onLoad={() => setReady(true)}
+          onError={() => {
+            setFailed(true)
+            setReady(false)
+          }}
+          className={cn(
+            "absolute inset-0 size-full object-cover transition-opacity duration-700 ease-out motion-reduce:transition-none",
+            ready ? "opacity-100" : "opacity-0 motion-reduce:opacity-100",
+          )}
+        />
+      ) : null}
+    </span>
   )
 }

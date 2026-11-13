@@ -23,7 +23,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { catalogClient } from "@/lib/catalog-client"
 import { hasPlan } from "@/lib/format"
-import { resolveMediaUrl } from "@/lib/storage"
+import { mediaKey, resolveMediaUrl, signedMediaUrl } from "@/lib/storage"
 import type { Project, SessionUser, Song } from "@/lib/types"
 
 const PREVIEW_SECONDS = 30
@@ -117,18 +117,22 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
 
   const start = (song: Song, list: Song[]) => {
     const audio = audioRef.current
-    const src = resolveMediaUrl(song.mp3)
-    if (!audio || !src) {
+    if (!audio || !mediaKey(song.mp3)) {
       toast.error("This track has no stream yet")
       return
     }
     setQueue(list)
     setCurrent(song)
     setProgress(0)
-    audio.src = src
-    void audio.play().catch(() => {
-      toast.error("The browser blocked playback")
-    })
+    void signedMediaUrl(song.mp3)
+      .then((src) => {
+        if (!src) throw new Error("This track has no stream yet")
+        audio.src = src
+        return audio.play()
+      })
+      .catch(() => {
+        toast.error("Couldn't start playback")
+      })
   }
 
   const step = (direction: 1 | -1) => {
@@ -213,7 +217,18 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
           toast("A subscription unlocks downloads")
           return
         }
-        window.location.href = `/api/song/download/${song.id}/${type}`
+        const source = type === "wav" ? song.wav : type === "zip" ? song.zip : song.mp3
+        if (!mediaKey(source)) {
+          window.location.href = `/api/song/download/${song.id}/${type}`
+          return
+        }
+        void signedMediaUrl(source)
+          .then((url) => {
+            if (url) window.location.href = url
+          })
+          .catch(() => {
+            toast.error("Couldn't prepare that download")
+          })
       },
       saveToProject: async (song) => {
         if (!userRef.current) {

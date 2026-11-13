@@ -1,4 +1,5 @@
 const DEFAULT_CDN = "https://calm.nyc3.cdn.digitaloceanspaces.com/objects/"
+const S3_ORIGIN = "https://chill-sounds-music-catalog.s3.us-east-2.amazonaws.com"
 
 function rewriteHosts() {
   return (process.env.NEXT_PUBLIC_AUDIO_REWRITE_HOSTS ||
@@ -8,27 +9,38 @@ function rewriteHosts() {
     .filter(Boolean)
 }
 
+function publicBase() {
+  const configured = process.env.NEXT_PUBLIC_AUDIO_PUBLIC_BASE?.replace(/\/$/, "")
+  if (!configured) return S3_ORIGIN
+  try {
+    const host = new URL(configured).host
+    if (host === "chill-sounds-music-catalog.s3.amazonaws.com" || host.startsWith("chill-sounds-music-catalog.s3.")) {
+      return S3_ORIGIN
+    }
+  } catch {
+    return S3_ORIGIN
+  }
+  return configured
+}
+
 /**
- * Playback and artwork stay on DigitalOcean Spaces until AUDIO public base
- * is pointed at S3 (or CloudFront). Stored paths are unchanged; only the host
- * is swapped, so the object keys can be copied as-is.
+ * Stored DigitalOcean URLs keep their object keys. Playback and artwork
+ * swap the host for the S3 catalog bucket, or for NEXT_PUBLIC_AUDIO_PUBLIC_BASE
+ * when that points at CloudFront or another origin.
  */
 export function resolveMediaUrl(value?: string | null) {
   if (!value) return null
   const cdnBase = (
     process.env.NEXT_PUBLIC_AUDIO_CDN_BASE || DEFAULT_CDN
   ).replace(/\/?$/, "/")
-  const publicBase = process.env.NEXT_PUBLIC_AUDIO_PUBLIC_BASE?.replace(
-    /\/$/,
-    ""
-  )
+  const base = publicBase()
 
   let url: URL | null = null
   try {
     url = new URL(value)
   } catch {
     const relative = `${cdnBase}${value.replace(/^\//, "")}`
-    if (!publicBase) return relative
+    if (!base) return relative
     try {
       url = new URL(relative)
     } catch {
@@ -36,10 +48,32 @@ export function resolveMediaUrl(value?: string | null) {
     }
   }
 
-  if (!publicBase || !rewriteHosts().includes(url.host)) return url.toString()
-  return `${publicBase}${url.pathname}${url.search}`
+  if (!base || !rewriteHosts().includes(url.host)) return url.toString()
+  return `${base}${url.pathname}${url.search}`
 }
 
 export function artworkUrl(song: { thumb?: string | null; image?: string | null }) {
   return resolveMediaUrl(song.thumb || song.image) || "/cover.svg"
+}
+
+export function mediaKey(value?: string | null) {
+  if (!value) return null
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.includes("..") || trimmed.includes("\\")) return null
+  try {
+    const key = decodeURIComponent(new URL(trimmed).pathname.replace(/^\/+/, ""))
+    return key && !key.includes("..") ? key : null
+  } catch {
+    const key = trimmed.replace(/^\/+/, "")
+    return key && !key.includes("://") ? key : null
+  }
+}
+
+export async function signedMediaUrl(value?: string | null) {
+  const key = mediaKey(value)
+  if (!key) return resolveMediaUrl(value)
+  const response = await fetch(`/api/media-url?key=${encodeURIComponent(key)}`)
+  const data = (await response.json().catch(() => null)) as { url?: string; error?: string } | null
+  if (!response.ok || !data?.url) throw new Error(data?.error || "Could not prepare that file")
+  return data.url
 }

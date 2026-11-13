@@ -7,7 +7,8 @@ import {
   featuredPlaylists,
   searchCatalog,
 } from "@/lib/catalog"
-import { resolveMediaUrl } from "@/lib/storage"
+import { getPresignedFileUrl } from "@/lib/s3"
+import { mediaKey, resolveMediaUrl } from "@/lib/storage"
 import type { Slide, Song, Taxonomy } from "@/lib/types"
 
 export default async function HomePage() {
@@ -41,7 +42,16 @@ export default async function HomePage() {
   ])
 
   const hero = (slides.hits || [])[0]
-  const heroImage = resolveMediaUrl(hero?.image) || resolveMediaUrl(playlists.hits?.[0]?.image)
+  const heroSource = hero?.image || playlists.hits?.[0]?.image
+  const heroKey = mediaKey(heroSource)
+  let heroImage = resolveMediaUrl(heroSource)
+  if (heroKey) {
+    try {
+      heroImage = await getPresignedFileUrl(heroKey, 60 * 60)
+    } catch {
+      heroImage = null
+    }
+  }
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-8">

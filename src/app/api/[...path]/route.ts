@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 
+import { convexCatalog, convexEnabled, usesConvex } from "@/lib/convex-catalog"
 import { encodePhp } from "@/lib/php-form"
 
 const origin = () =>
@@ -13,7 +14,33 @@ function rewriteCookie(cookie: string, host: string) {
   return next
 }
 
+async function sessionUser(request: NextRequest) {
+  const response = await fetch(`${origin()}/api/control/config`, {
+    method: "POST",
+    headers: {
+      cookie: request.headers.get("cookie") || "",
+      "Content-Type": "application/x-www-form-urlencoded",
+      "X-Requested-With": "XMLHttpRequest",
+      Referer: `${origin()}/`,
+    },
+  })
+  const data = (await response.json().catch(() => null)) as { user?: { id?: string; text?: string; first_name?: string } } | null
+  return data?.user?.id ? data.user : null
+}
+
 async function proxy(request: NextRequest, path: string[]) {
+  const joined = path.join("/")
+  if (convexEnabled() && usesConvex(joined)) {
+    const body =
+      request.method === "GET" || request.method === "HEAD"
+        ? {}
+        : await request.json().catch(() => ({}))
+    const needsUser = joined.startsWith("project/") || joined.startsWith("song/getLikes") || joined.startsWith("song/getDownloads") || joined.startsWith("song/like/") || joined === "crud/save/project"
+    const user = needsUser ? await sessionUser(request) : null
+    const value = await convexCatalog(joined, body, user)
+    return NextResponse.json(value ?? {})
+  }
+
   const incoming = new URL(request.url)
   const target = `${origin()}/api/${path.join("/")}${incoming.search}`
   const headers = new Headers()

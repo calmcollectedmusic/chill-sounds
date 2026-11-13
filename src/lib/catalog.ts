@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache"
 
+import { convexCatalog, convexEnabled } from "@/lib/convex-catalog"
 import { encodePhp } from "@/lib/php-form"
 import { searchPath } from "@/lib/search-path"
 import type {
@@ -19,6 +20,8 @@ const origin = () =>
 export async function catalog<T>(path: string, body?: unknown): Promise<T> {
   "use cache"
   cacheLife("minutes")
+
+  if (convexEnabled()) return convexCatalog<T>(path, body)
 
   const response = await fetch(`${origin()}/api/${path}`, {
     method: "POST",

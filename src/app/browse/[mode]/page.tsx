@@ -108,25 +108,34 @@ async function BrowseContent({
         </section>
       ) : null}
 
-      <section className="columns-1 gap-8 sm:columns-2 lg:columns-3">
-        {groups.map((group) => (
-          <div key={group.title} className="mb-6 break-inside-avoid">
-            {group.title ? <h3 className="mb-2 text-sm font-medium text-primary">{group.title}</h3> : null}
-            <ul className="space-y-1">
-              {group.items.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={tagHref(item)}
-                    className="text-sm text-foreground/80 hover:text-foreground"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </section>
+      {groups.length === 1 && !groups[0].title ? (
+        <ul className="columns-1 gap-x-8 sm:columns-2 lg:columns-3">
+          {groups[0].items.map((item) => (
+            <li key={item.id} className="break-inside-avoid py-0.5">
+              <Link href={tagHref(item)} className="text-sm text-foreground/80 hover:text-foreground">
+                {item.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <section className="columns-1 gap-8 sm:columns-2 lg:columns-3">
+          {groups.map((group) => (
+            <div key={group.title} className="mb-6 break-inside-avoid">
+              {group.title ? <h3 className="mb-2 text-sm font-medium text-primary">{group.title}</h3> : null}
+              <ul className="space-y-1">
+                {group.items.map((item) => (
+                  <li key={item.id}>
+                    <Link href={tagHref(item)} className="text-sm text-foreground/80 hover:text-foreground">
+                      {item.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      )}
     </div>
   )
 }

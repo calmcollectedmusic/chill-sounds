@@ -148,16 +148,16 @@ export function MusicBrowser({
   return (
     <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className="space-y-4">
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/5 p-1">
           {(["genre", "mood", "instrument", "advanced"] as const).map((item) => (
             <button
               key={item}
-              className={`rounded-full px-3 py-1 text-xs tracking-wide uppercase ${
-                panel === item ? "bg-primary text-primary-foreground" : "bg-white/5 text-muted-foreground"
+              className={`rounded-lg px-0.5 py-1.5 text-center text-[11px] leading-4 whitespace-nowrap ${
+                panel === item ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => setPanel((current) => (current === item ? null : item))}
             >
-              {item}
+              {item[0].toUpperCase() + item.slice(1)}
             </button>
           ))}
         </div>

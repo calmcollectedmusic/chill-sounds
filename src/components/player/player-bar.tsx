@@ -1,14 +1,14 @@
 "use client"
 
 import {
+  ChevronLeft,
+  ChevronRight,
   Download,
   Heart,
   Pause,
   Play,
   Share2,
   ShoppingBag,
-  SkipBack,
-  SkipForward,
   Volume2,
 } from "lucide-react"
 
@@ -40,14 +40,14 @@ export function PlayerBar() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={player.previous} aria-label="Previous">
-            <SkipBack />
+          <Button variant="ghost" size="icon" onClick={player.previous} aria-label="Previous song">
+            <ChevronLeft className="size-5" />
           </Button>
           <Button size="icon-lg" onClick={player.toggle} aria-label={player.playing ? "Pause" : "Play"}>
             {player.playing ? <Pause /> : <Play />}
           </Button>
-          <Button variant="ghost" size="icon" onClick={player.next} aria-label="Next">
-            <SkipForward />
+          <Button variant="ghost" size="icon" onClick={player.next} aria-label="Next song">
+            <ChevronRight className="size-5" />
           </Button>
           <span className="w-10 text-xs tabular-nums text-muted-foreground">
             {formatTime(player.progress * player.duration)}

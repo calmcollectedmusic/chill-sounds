@@ -32,9 +32,14 @@ export function TrackTable({
         return (
           <div
             key={`${song.id}-${index}`}
-            className={`grid items-center gap-3 px-1 py-2.5 md:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_auto] ${
+            className={`grid cursor-pointer items-center gap-3 px-1 py-2.5 md:grid-cols-[auto_minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_auto] ${
               active ? "bg-white/8" : "hover:bg-white/5"
             }`}
+            onClick={(event) => {
+              const target = event.target
+              if (!(target instanceof Element) || target.closest("a, button")) return
+              player.play(song, playable)
+            }}
           >
             <button
               className="relative size-12 overflow-hidden rounded-lg"

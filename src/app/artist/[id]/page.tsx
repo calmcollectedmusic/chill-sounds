@@ -50,17 +50,20 @@ async function ArtistContent({ params }: { params: Promise<{ id: string }> }) {
       {albums.length ? (
         albums.map((album) => (
           <section key={album.id || album.name} className="mb-10">
-            <div className="mb-3 flex items-center gap-3">
-              <Cover src={album.image} alt="" className="size-14 rounded-lg" />
-              <div>
-                <h2 className="text-lg font-medium">{album.name || "Tracks"}</h2>
+            <div className="flex items-center gap-4 rounded-2xl bg-white/[0.05] px-4 py-4 ring-1 ring-white/10">
+              <Cover src={album.image} alt="" className="size-16 shrink-0 rounded-lg" />
+              <div className="min-w-0">
+                <p className="text-[11px] tracking-[0.16em] text-primary uppercase">Album</p>
+                <h2 className="truncate text-lg font-medium">{album.name || "Tracks"}</h2>
                 <p className="text-xs text-muted-foreground">{(album.songs || []).length} tracks</p>
               </div>
-              <div className="ml-auto">
+              <div className="ml-auto shrink-0">
                 <PlaySongs songs={album.songs || []} label="Play" />
               </div>
             </div>
-            <TrackTable songs={(album.songs || []) as Song[]} />
+            <div className="mt-3 ml-6 border-l border-white/15 pl-4 sm:ml-8">
+              <TrackTable songs={(album.songs || []) as Song[]} />
+            </div>
           </section>
         ))
       ) : (

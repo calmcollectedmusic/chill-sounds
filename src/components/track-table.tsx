@@ -52,10 +52,10 @@ export function TrackTable({
               </span>
             </button>
             <div className="min-w-0">
-              <Link href={songPath(song)} className="block truncate text-sm font-medium hover:text-primary">
+              <Link href={songPath(song)} className="block w-fit max-w-full truncate text-sm font-medium hover:text-primary">
                 {song.name}
               </Link>
-              <Link href={artistPath(song.artist)} className="block truncate text-xs text-muted-foreground hover:text-foreground">
+              <Link href={artistPath(song.artist)} className="block w-fit max-w-full truncate text-xs text-muted-foreground hover:text-foreground">
                 {song.artist?.text || "Chill Sounds"}
               </Link>
             </div>

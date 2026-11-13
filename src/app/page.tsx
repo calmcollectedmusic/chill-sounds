@@ -1,14 +1,13 @@
 import Link from "next/link"
 
 import { Cover } from "@/components/cover"
+import { HeroBanner } from "@/components/hero-banner"
 import { PlaylistCard } from "@/components/playlist-card"
 import { TrackTable } from "@/components/track-table"
 import {
   featuredPlaylists,
   searchCatalog,
 } from "@/lib/catalog"
-import { getPresignedFileUrl } from "@/lib/s3"
-import { mediaKey, resolveMediaUrl } from "@/lib/storage"
 import type { Slide, Song, Taxonomy } from "@/lib/types"
 
 export default async function HomePage() {
@@ -42,56 +41,15 @@ export default async function HomePage() {
   ])
 
   const hero = (slides.hits || [])[0]
-  const heroSource = hero?.image || playlists.hits?.[0]?.image
-  const heroKey = mediaKey(heroSource)
-  let heroImage = resolveMediaUrl(heroSource)
-  if (heroKey) {
-    try {
-      heroImage = await getPresignedFileUrl(heroKey, 60 * 60)
-    } catch {
-      heroImage = null
-    }
-  }
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-8">
-      <section
-        className="relative overflow-hidden rounded-3xl border border-white/10 bg-card"
-        style={
-          heroImage
-            ? {
-                backgroundImage: `linear-gradient(100deg, oklch(0.16 0.03 262 / 0.92), oklch(0.16 0.03 262 / 0.45)), url(${heroImage})`,
-                backgroundSize: "cover",
-                backgroundPosition: "center",
-              }
-            : undefined
-        }
-      >
-        <div className="max-w-xl px-6 py-14 sm:px-10 sm:py-20">
-          <p className="text-xs tracking-[0.22em] text-primary uppercase">Chill Sounds</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            {hero?.name || "Music for quiet rooms"}
-          </h1>
-          <p className="mt-4 max-w-md text-sm leading-6 text-foreground/80">
-            {hero?.description ||
-              "Playlists, artists, and a full catalog streamed from the current library. Guests hear a short preview. An account plays the whole song."}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href={hero?.url || "/playlists"}
-              className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground"
-            >
-              {hero?.url ? "Open" : "Featured playlists"}
-            </Link>
-            <Link
-              href="/music"
-              className="inline-flex h-9 items-center rounded-lg border border-white/15 px-4 text-sm"
-            >
-              Search music
-            </Link>
-          </div>
-        </div>
-      </section>
+      <HeroBanner
+        image={hero?.image || playlists.hits?.[0]?.image}
+        name={hero?.name}
+        description={hero?.description}
+        url={hero?.url}
+      />
 
       <section>
         <div className="mb-4 flex items-end justify-between">

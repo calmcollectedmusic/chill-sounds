@@ -463,7 +463,7 @@ function LicenseDialog({
           onSubmit={async (event) => {
             event.preventDefault()
             const form = new FormData(event.currentTarget)
-            await catalogClient("song/license", {
+            const result = await catalogClient<{ ok?: boolean; emailed?: boolean }>("song/license", {
               song_id: song?.id,
               song_name: song?.name,
               first_name: form.get("first_name"),
@@ -472,6 +472,10 @@ function LicenseDialog({
               details: form.get("details"),
               use: { id: "2", text: String(form.get("use") || "Other") },
             })
+            if (result.emailed === false || result.ok === false) {
+              toast.error("Couldn't send that request")
+              return
+            }
             toast.success("License request sent")
             onOpenChange(false)
           }}

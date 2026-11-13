@@ -98,6 +98,7 @@ export function LoginForm() {
 export function SignupForm() {
   const [message, setMessage] = useState("")
   const [pending, setPending] = useState(false)
+  const [createdEmail, setCreatedEmail] = useState("")
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -117,10 +118,15 @@ export function SignupForm() {
         captcha,
       }),
     })
-    const data = (await response.json()) as { ok?: boolean; location?: string }
+    const data = (await response.json()) as { ok?: boolean; emailed?: boolean; location?: string }
     setPending(false)
     if (data.ok || data.location?.includes("welcome")) {
-      setMessage("Account created. Check your email to verify it, then log in here.")
+      setCreatedEmail(String(form.get("email") || ""))
+      setMessage(
+        data.emailed === false
+          ? "Account created, but the welcome email could not be sent."
+          : "Account created. Check your email to confirm this address."
+      )
       return
     }
     if (data.location?.includes("exists")) {
@@ -161,6 +167,33 @@ export function SignupForm() {
           ))}
         </select>
         {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
+        {createdEmail ? (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={pending}
+            onClick={() => {
+              setPending(true)
+              void fetch("/api/session?action=resend", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams({ email: createdEmail }),
+              })
+                .then((response) => response.json())
+                .then((data: { ok?: boolean; emailed?: boolean }) => {
+                  setMessage(
+                    data.ok && data.emailed !== false
+                      ? "Sent again. Check your email to confirm this address."
+                      : "The welcome email could not be sent again."
+                  )
+                })
+                .catch(() => setMessage("The welcome email could not be sent again."))
+                .finally(() => setPending(false))
+            }}
+          >
+            Send the email again
+          </Button>
+        ) : null}
         <Button type="submit" disabled={pending}>
           {pending ? "Creating…" : "Create account"}
         </Button>
@@ -170,6 +203,52 @@ export function SignupForm() {
           Already have an account
         </Link>
       </p>
+    </AuthCard>
+  )
+}
+
+export function SetPasswordForm({ token }: { token: string }) {
+  const router = useRouter()
+  const [message, setMessage] = useState("")
+  const [pending, setPending] = useState(false)
+
+  return (
+    <AuthCard title="New password">
+      <form
+        className="grid gap-3"
+        onSubmit={async (event) => {
+          event.preventDefault()
+          setPending(true)
+          setMessage("")
+          const form = new FormData(event.currentTarget)
+          const password = String(form.get("password") || "")
+          const confirm = String(form.get("confirm") || "")
+          if (password !== confirm) {
+            setPending(false)
+            setMessage("Those passwords don't match.")
+            return
+          }
+          const response = await fetch("/api/session?action=set", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams({ token, password }),
+          })
+          const data = (await response.json()) as { ok?: boolean }
+          setPending(false)
+          if (!data.ok) {
+            setMessage("This reset link is no longer valid.")
+            return
+          }
+          router.push("/account")
+        }}
+      >
+        <Input name="password" type="password" placeholder="New password" required minLength={8} autoComplete="new-password" />
+        <Input name="confirm" type="password" placeholder="Confirm password" required minLength={8} autoComplete="new-password" />
+        {message ? <p className="text-sm text-muted-foreground">{message}</p> : null}
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Save password"}
+        </Button>
+      </form>
     </AuthCard>
   )
 }
@@ -191,12 +270,14 @@ export function ResetForm() {
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
             body: new URLSearchParams({ email: String(form.get("email") || "") }),
           })
-          const data = (await response.json()) as { ok?: boolean }
+          const data = (await response.json()) as { ok?: boolean; emailed?: boolean }
           setPending(false)
           setMessage(
-            data.ok
+            data.ok && data.emailed !== false
               ? "If that email is on file, a reset link is on its way."
-              : "We could not start a reset for that email."
+              : data.ok
+                ? "We couldn't send that reset email. Try again in a minute."
+                : "We could not start a reset for that email."
           )
         }}
       >

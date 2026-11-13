@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 
 import { convexCatalog, convexEnabled, usesConvex } from "@/lib/convex-catalog"
+import { sendLicenseEmail } from "@/lib/email"
 import { encodePhp } from "@/lib/php-form"
 
 const origin = () =>
@@ -30,6 +31,34 @@ async function sessionUser(request: NextRequest) {
 
 async function proxy(request: NextRequest, path: string[]) {
   const joined = path.join("/")
+  if (joined === "song/license" && request.method === "POST") {
+    const body = (await request.json().catch(() => ({}))) as {
+      email?: string
+      first_name?: string
+      last_name?: string
+      song_name?: string
+      details?: string
+      use?: { text?: string }
+    }
+    const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "")
+    const host = request.headers.get("x-forwarded-host") || request.headers.get("host")
+    const proto = request.headers.get("x-forwarded-proto") || (host?.startsWith("localhost") ? "http" : "https")
+    const site = configured || (host ? `${proto}://${host}` : origin())
+    const sent = await sendLicenseEmail({
+      email: String(body.email || ""),
+      firstName: String(body.first_name || ""),
+      lastName: String(body.last_name || ""),
+      songName: String(body.song_name || ""),
+      use: body.use?.text,
+      details: body.details,
+      site,
+    })
+    if (convexEnabled()) {
+      const value = await convexCatalog(joined, body, null)
+      return NextResponse.json({ ...(value && typeof value === "object" ? value : {}), emailed: sent.ok })
+    }
+    return NextResponse.json({ ok: sent.ok })
+  }
   if (convexEnabled() && usesConvex(joined)) {
     const body =
       request.method === "GET" || request.method === "HEAD"

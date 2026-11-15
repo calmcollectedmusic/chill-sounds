@@ -1,13 +1,18 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { Download, Heart, Pause, Play, Plus, Share2, ShoppingBag, X } from "lucide-react"
 
+import { DownloadDialog } from "@/components/download-dialog"
 import { Button } from "@/components/ui/button"
 import { Cover } from "@/components/cover"
 import { usePlayer } from "@/components/player/player-provider"
 import { artistPath, formatTime, songPath } from "@/lib/format"
 import type { Song } from "@/lib/types"
+
+const actionButton =
+  "cursor-pointer text-muted-foreground transition-colors hover:bg-white/12 hover:text-primary"
 
 export function TrackTable({
   songs,
@@ -23,6 +28,7 @@ export function TrackTable({
   rowIds?: Array<string | undefined>
 }) {
   const player = usePlayer()
+  const [downloadSong, setDownloadSong] = useState<Song | null>(null)
   const playable = songs.flatMap((song, index) => (song.mp3 ? [{ song, index }] : []))
 
   if (!playable.length) {
@@ -33,6 +39,7 @@ export function TrackTable({
 
   return (
     <div className="divide-y divide-white/8">
+      <DownloadDialog song={downloadSong} onOpenChange={(open) => { if (!open) setDownloadSong(null) }} />
       {playable.map(({ song, index }) => {
         const active = player.current?.id === song.id
         return (
@@ -89,23 +96,23 @@ export function TrackTable({
             </p>
             <div className="flex justify-end">
               {onRemove ? (
-                <Button variant="ghost" size="icon-sm" aria-label="Remove" onClick={() => onRemove(song)}>
+                <Button variant="ghost" size="icon-sm" className={actionButton} aria-label="Remove" onClick={() => onRemove(song)}>
                   <X />
                 </Button>
               ) : null}
-              <Button variant="ghost" size="icon-sm" aria-label="Download" onClick={() => player.download(song)}>
+              <Button variant="ghost" size="icon-sm" className={actionButton} aria-label="Download" onClick={() => setDownloadSong(song)}>
                 <Download />
               </Button>
-              <Button variant="ghost" size="icon-sm" aria-label="Save" onClick={() => void player.like(song)}>
+              <Button variant="ghost" size="icon-sm" className={actionButton} aria-label="Save" onClick={() => void player.like(song)}>
                 <Heart />
               </Button>
-              <Button variant="ghost" size="icon-sm" aria-label="Add to project" onClick={() => void player.saveToProject(song)}>
+              <Button variant="ghost" size="icon-sm" className={actionButton} aria-label="Add to project" onClick={() => void player.saveToProject(song)}>
                 <Plus />
               </Button>
-              <Button variant="ghost" size="icon-sm" aria-label="Share" onClick={() => void player.share(song)}>
+              <Button variant="ghost" size="icon-sm" className={actionButton} aria-label="Share" onClick={() => void player.share(song)}>
                 <Share2 />
               </Button>
-              <Button variant="ghost" size="icon-sm" aria-label="License" onClick={() => player.license(song)}>
+              <Button variant="ghost" size="icon-sm" className={actionButton} aria-label="License" onClick={() => player.license(song)}>
                 <ShoppingBag />
               </Button>
             </div>

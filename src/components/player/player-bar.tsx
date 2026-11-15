@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import {
   ChevronLeft,
   ChevronRight,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react"
 
 import { Cover } from "@/components/cover"
+import { DownloadDialog } from "@/components/download-dialog"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { usePlayer } from "@/components/player/player-provider"
@@ -24,6 +26,7 @@ function first(value: number | readonly number[]) {
 
 export function PlayerBar() {
   const player = usePlayer()
+  const [downloadOpen, setDownloadOpen] = useState(false)
   if (!player.current) return null
   const song = player.current
 
@@ -73,9 +76,10 @@ export function PlayerBar() {
           <Button variant="ghost" size="icon" aria-label="Share" onClick={() => void player.share(song)}>
             <Share2 />
           </Button>
-          <Button variant="ghost" size="icon" aria-label="Download" onClick={() => player.download(song)}>
+          <Button variant="ghost" size="icon" className="cursor-pointer hover:text-primary" aria-label="Download" onClick={() => setDownloadOpen(true)}>
             <Download />
           </Button>
+          <DownloadDialog song={downloadOpen ? song : null} onOpenChange={setDownloadOpen} />
           <Button variant="ghost" size="icon" aria-label="License" onClick={() => player.license(song)}>
             <ShoppingBag />
           </Button>

@@ -17,7 +17,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params
   const page = await artistPage(id)
-  return { title: page.artist?.name || "Artist" }
+  return { title: String(page.artist?.name || "Artist") }
 }
 
 export default function ArtistPage({ params }: { params: Promise<{ id: string }> }) {

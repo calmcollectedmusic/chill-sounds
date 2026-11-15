@@ -16,7 +16,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { artist, slug } = await params
   const song = await songByPath(artist, slug)
-  return { title: song.name || "Song", description: song.artist?.text }
+  return {
+    title: String(song.name || "Song"),
+    description: song.artist?.text ? String(song.artist.text) : undefined,
+  }
 }
 
 export default function SongPage({

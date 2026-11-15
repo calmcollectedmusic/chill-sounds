@@ -14,7 +14,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params
   const playlist = await playlistDocument(id)
-  return { title: playlist.name || "Playlist", description: playlist.description }
+  return {
+    title: String(playlist.name || "Playlist"),
+    description: playlist.description ? String(playlist.description) : undefined,
+  }
 }
 
 export default function PlaylistPage({

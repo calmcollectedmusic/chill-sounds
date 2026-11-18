@@ -161,6 +161,7 @@ export async function sendLicenseEmail(input: {
   use?: string
   details?: string
   site?: string
+  utm?: string
 }) {
   const email = input.email.trim()
   if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: false }
@@ -173,6 +174,7 @@ export async function sendLicenseEmail(input: {
     input.details ? `Details: ${input.details}` : "",
     `From: ${name}`,
     email,
+    input.utm ? `Campaign: ${input.utm}` : "",
   ]
     .filter(Boolean)
     .join("\n")
@@ -185,7 +187,8 @@ export async function sendLicenseEmail(input: {
         paragraph(`<span style="color:#FBA89B;">${escapeHtml(song)}</span>`) +
         paragraph(escapeHtml(input.use || "Use not specified")) +
         paragraph(escapeHtml(input.details || "").replace(/\n/g, "<br />")) +
-        paragraph(`${escapeHtml(name)}<br />${escapeHtml(email)}`)
+        paragraph(`${escapeHtml(name)}<br />${escapeHtml(email)}`) +
+        (input.utm ? paragraph(escapeHtml(input.utm)) : "")
     , site),
     text: detail,
   })

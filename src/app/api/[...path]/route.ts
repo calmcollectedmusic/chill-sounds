@@ -39,7 +39,22 @@ async function proxy(request: NextRequest, path: string[]) {
       song_name?: string
       details?: string
       use?: { text?: string }
+      utm_source?: string
+      utm_medium?: string
+      utm_campaign?: string
+      utm_term?: string
+      utm_content?: string
     }
+    const utm = [
+      ["source", body.utm_source],
+      ["medium", body.utm_medium],
+      ["campaign", body.utm_campaign],
+      ["term", body.utm_term],
+      ["content", body.utm_content],
+    ]
+      .filter((entry): entry is [string, string] => Boolean(entry[1]))
+      .map(([label, value]) => `${label}=${value}`)
+      .join(", ")
     const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "")
     const host = request.headers.get("x-forwarded-host") || request.headers.get("host")
     const proto = request.headers.get("x-forwarded-proto") || (host?.startsWith("localhost") ? "http" : "https")
@@ -52,6 +67,7 @@ async function proxy(request: NextRequest, path: string[]) {
       use: body.use?.text,
       details: body.details,
       site,
+      utm,
     })
     if (convexEnabled()) {
       const value = await convexCatalog(joined, body, null)

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { storedUtms, track } from "@/lib/analytics"
 import { catalogClient } from "@/lib/catalog-client"
 import { hasPlan } from "@/lib/format"
 import { mediaKey, resolveMediaUrl, signedMediaUrl } from "@/lib/storage"
@@ -164,6 +165,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     currentRef.current = song
     setQueue(list)
     setCurrent(song)
+    track("play", { song_id: song.id, song_name: song.name || "" })
     setProgress(0)
     void signedMediaUrl(song.mp3)
       .then((src) => {
@@ -285,6 +287,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
         }
         const artist = song.artist?.text || "Chill Sounds"
         const fallback = `${song.name || "track"} - ${artist}.${type}`.replace(/[\\/:*?"<>|]+/g, " ").trim()
+        track("file_download", { song_id: song.id, song_name: song.name || "", file_type: type })
         void saveDownload(`/api/song/download/${encodeURIComponent(song.id)}/${type}`, fallback).catch(() => {
           toast.error("Couldn't prepare that download")
         })
@@ -471,11 +474,13 @@ function LicenseDialog({
               email: form.get("email"),
               details: form.get("details"),
               use: { id: "2", text: String(form.get("use") || "Other") },
+              ...storedUtms(),
             })
             if (result.emailed === false || result.ok === false) {
               toast.error("Couldn't send that request")
               return
             }
+            track("generate_lead", { song_id: song?.id || "", song_name: song?.name || "" })
             toast.success("License request sent")
             onOpenChange(false)
           }}

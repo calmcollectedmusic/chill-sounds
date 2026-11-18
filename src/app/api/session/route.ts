@@ -26,6 +26,15 @@ function safeToken(value: string) {
   return /^[a-zA-Z0-9]+$/.test(value) ? value : ""
 }
 
+function utmFields(form: URLSearchParams) {
+  const fields: Record<string, string> = {}
+  for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"]) {
+    const value = form.get(key)
+    if (value) fields[key] = value
+  }
+  return fields
+}
+
 type AuthPayload = {
   success?: number
   url?: string
@@ -92,6 +101,7 @@ export async function POST(request: NextRequest) {
       work: form.get("work") || "",
       captcha: form.get("captcha") || "",
       skip_mail: "1",
+      ...utmFields(form),
     })
     const url = data?.url || ""
     const ok = data?.success === 1 || (Boolean(url) && !url.includes("error"))
@@ -111,6 +121,7 @@ export async function POST(request: NextRequest) {
     const { upstream, data } = await callAuth("/api/auth/reset", {
       email: form.get("email") || "",
       skip_mail: "1",
+      ...utmFields(form),
     })
     const url = data?.url || ""
     let emailed = !data?.token

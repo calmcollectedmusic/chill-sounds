@@ -7,6 +7,7 @@ import { FormEvent, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { usePlayer } from "@/components/player/player-provider"
+import { storedUtms, track } from "@/lib/analytics"
 
 const SITE_KEY = "6LeRzagpAAAAADi4LFeuf4Aag3BXcpR1reU3FR5h"
 
@@ -50,6 +51,7 @@ export function LoginForm() {
       body: new URLSearchParams({
         email: String(form.get("email") || ""),
         password: String(form.get("password") || ""),
+        ...storedUtms(),
       }),
     })
     const data = (await response.json()) as { ok?: boolean; location?: string }
@@ -59,6 +61,7 @@ export function LoginForm() {
       return
     }
     await refreshSession()
+    track("login", { method: "email" })
     router.push("/")
     router.refresh()
   }
@@ -116,11 +119,13 @@ export function SignupForm() {
         password: String(form.get("password") || ""),
         work: String(form.get("work") || ""),
         captcha,
+        ...storedUtms(),
       }),
     })
     const data = (await response.json()) as { ok?: boolean; emailed?: boolean; location?: string }
     setPending(false)
     if (data.ok || data.location?.includes("welcome")) {
+      track("sign_up", { method: "email" })
       setCreatedEmail(String(form.get("email") || ""))
       setMessage(
         data.emailed === false
@@ -268,7 +273,7 @@ export function ResetForm() {
           const response = await fetch("/api/session?action=reset", {
             method: "POST",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: new URLSearchParams({ email: String(form.get("email") || "") }),
+            body: new URLSearchParams({ email: String(form.get("email") || ""), ...storedUtms() }),
           })
           const data = (await response.json()) as { ok?: boolean; emailed?: boolean }
           setPending(false)

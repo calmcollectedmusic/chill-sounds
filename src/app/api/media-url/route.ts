@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 
+import { publicUser } from "@/lib/convex-auth"
 import { hasPlan } from "@/lib/format"
 import { getPresignedFileUrl } from "@/lib/s3"
-
-const origin = () => process.env.CATALOG_API_ORIGIN || "https://app.chillsounds.com"
 
 function safeKey(value: string | null) {
   if (!value) return null
@@ -23,17 +22,8 @@ function isStream(key: string) {
 }
 
 async function subscriber(request: NextRequest) {
-  const response = await fetch(`${origin()}/api/control/config`, {
-    method: "POST",
-    headers: {
-      cookie: request.headers.get("cookie") || "",
-      "Content-Type": "application/x-www-form-urlencoded",
-      "X-Requested-With": "XMLHttpRequest",
-      Referer: `${origin()}/`,
-    },
-  })
-  const data = (await response.json().catch(() => null)) as { user?: { plan?: number | string | null } } | null
-  return hasPlan(data?.user?.plan)
+  const user = await publicUser(request)
+  return hasPlan(user?.plan)
 }
 
 export async function GET(request: NextRequest) {

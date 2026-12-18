@@ -1,4 +1,7 @@
+"use client"
+
 import Link from "next/link"
+import { useEffect, useState } from "react"
 
 const columns = [
   {
@@ -59,6 +62,12 @@ function FooterLink({ href, label }: { href: string; label: string }) {
 }
 
 export function SiteFooter() {
+  const [year, setYear] = useState(2026)
+
+  useEffect(() => {
+    setYear(new Date().getFullYear())
+  }, [])
+
   return (
     <footer className="border-t border-white/10 px-4 py-10 text-sm text-muted-foreground">
       <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
@@ -94,7 +103,7 @@ export function SiteFooter() {
             </a>
           ))}
         </div>
-        <p>Copyright {new Date().getFullYear()} Chill Sounds Music Group</p>
+        <p>Copyright {year} Chill Sounds Music Group</p>
       </div>
     </footer>
   )

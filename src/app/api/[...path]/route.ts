@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 
+import { callConvex, clearSessionCookie, convexAuthEnabled, publicUser, sessionToken } from "@/lib/convex-auth"
 import { convexCatalog, convexEnabled, usesConvex } from "@/lib/convex-catalog"
 import { sendLicenseEmail } from "@/lib/email"
 import { encodePhp } from "@/lib/php-form"
@@ -16,21 +17,23 @@ function rewriteCookie(cookie: string, host: string) {
 }
 
 async function sessionUser(request: NextRequest) {
-  const response = await fetch(`${origin()}/api/control/config`, {
-    method: "POST",
-    headers: {
-      cookie: request.headers.get("cookie") || "",
-      "Content-Type": "application/x-www-form-urlencoded",
-      "X-Requested-With": "XMLHttpRequest",
-      Referer: `${origin()}/`,
-    },
-  })
-  const data = (await response.json().catch(() => null)) as { user?: { id?: string; text?: string; first_name?: string } } | null
-  return data?.user?.id ? data.user : null
+  const user = await publicUser(request)
+  return user?.id ? user : null
 }
 
 async function proxy(request: NextRequest, path: string[]) {
   const joined = path.join("/")
+  if (joined === "control/config" && convexAuthEnabled()) {
+    const user = await publicUser(request)
+    return NextResponse.json({ user })
+  }
+  if (joined === "auth/logout" && convexAuthEnabled()) {
+    const token = sessionToken(request)
+    if (token) await callConvex("mutation", "auth:logout", { token })
+    const response = NextResponse.json({ ok: true })
+    clearSessionCookie(response)
+    return response
+  }
   if (joined === "song/license" && request.method === "POST") {
     const body = (await request.json().catch(() => ({}))) as {
       email?: string

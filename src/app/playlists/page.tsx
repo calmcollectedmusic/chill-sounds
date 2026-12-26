@@ -22,21 +22,14 @@ export default async function PlaylistsPage() {
   const alphabetical = [...(playlists.hits || [])].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-8">
+    <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold">Playlists</h1>
+          <h1 className="text-4xl font-bold">Playlists</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Curated sets from the Chill Sounds catalog.
           </p>
         </div>
-        <form action="/music" className="w-full max-w-xs">
-          <input
-            name="q"
-            placeholder="Search songs"
-            className="h-9 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-primary"
-          />
-        </form>
       </div>
 
       {(categories.hits || [])
@@ -58,8 +51,8 @@ export default async function PlaylistsPage() {
           if (items.length < 2) return null
           return (
             <section key={category.id}>
-              <h2 className="mb-4 text-xl font-medium">{category.name}</h2>
-              <div className="flex gap-4 overflow-x-auto pb-2">
+              <h2 className="mb-5 text-2xl font-bold">{category.name}</h2>
+              <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                 {items.map((playlist) => (
                   <PlaylistCard key={playlist.id} playlist={playlist} />
                 ))}
@@ -69,7 +62,7 @@ export default async function PlaylistsPage() {
         })}
 
       <section>
-        <h2 className="mb-4 text-xl font-medium">A–Z</h2>
+        <h2 className="mb-5 text-2xl font-bold">A–Z</h2>
         <div className="columns-2 gap-x-8 sm:columns-3 lg:columns-4">
           {alphabetical.map((playlist) => (
             <Link

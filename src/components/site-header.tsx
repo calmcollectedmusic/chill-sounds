@@ -2,24 +2,43 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Menu, Search } from "lucide-react"
+import {
+  Compass,
+  Download,
+  FolderKanban,
+  Heart,
+  House,
+  Library,
+  ListMusic,
+  Menu,
+  Mic2,
+  Search,
+  X,
+} from "lucide-react"
 import { useState } from "react"
 
-import { Button } from "@/components/ui/button"
 import { usePlayer } from "@/components/player/player-provider"
+import { hasPlan } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 const links = [
-  { href: "/playlists", label: "Playlists" },
-  { href: "/browse/mood", label: "Browse" },
-  { href: "/music", label: "Music" },
-  { href: "/artists", label: "Artists" },
+  { href: "/", label: "Home", icon: House, match: (path: string) => path === "/" },
+  { href: "/browse", label: "Discover", icon: Compass, match: (path: string) => path.startsWith("/browse") },
+  { href: "/playlists", label: "Playlists", icon: ListMusic, match: (path: string) => path.startsWith("/playlist") },
+  { href: "/saved", label: "Favorites", icon: Heart, match: (path: string) => path.startsWith("/saved") },
+  { href: "/downloads", label: "Downloads", icon: Download, match: (path: string) => path.startsWith("/downloads") },
+  { href: "/music", label: "Music", icon: Library, match: (path: string) => path.startsWith("/music") || path.startsWith("/song") },
+  { href: "/artists", label: "Artists", icon: Mic2, match: (path: string) => path.startsWith("/artist") },
+  { href: "/projects", label: "Projects", icon: FolderKanban, match: (path: string) => path.startsWith("/project") },
 ]
 
-export function SiteHeader() {
-  const { user, refreshSession } = usePlayer()
-  const [open, setOpen] = useState(false)
+export function SiteFrame({ children }: { children: React.ReactNode }) {
+  const { user, current, refreshSession } = usePlayer()
   const pathname = usePathname()
   const router = useRouter()
+  const [open, setOpen] = useState(false)
+  const showSearch = !pathname.startsWith("/music") && !pathname.startsWith("/account")
+  const subscribed = hasPlan(user?.plan)
 
   const logout = async () => {
     await fetch("/api/auth/logout?post=1", { method: "POST" })
@@ -29,100 +48,112 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
-        <Link href="/" className="shrink-0" onClick={() => setOpen(false)}>
-          <img src="/logo.svg" alt="Chill Sounds" className="h-7 w-auto" />
+    <div className="flex min-h-full">
+      <aside
+        className={cn(
+          "sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-border bg-dusk p-6 md:flex",
+          current ? "pb-28" : "",
+        )}
+      >
+        <Link href="/">
+          <img src="/brand/logo-cream.svg" alt="Chill Sounds" className="h-8 w-auto" />
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="mt-10 space-y-1">
           {links.map((link) => {
-            const active =
-              link.href === "/browse/mood"
-                ? pathname.startsWith("/browse")
-                : pathname === link.href || pathname.startsWith(`${link.href}/`)
+            const active = link.match(pathname)
+            const Icon = link.icon
             return (
-              <Button
+              <Link
                 key={link.href}
-                variant={active ? "secondary" : "ghost"}
-                render={<Link href={link.href} />}
+                href={link.href}
+                className={cn(
+                  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                  active ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
               >
+                <Icon size={18} className={active ? "text-primary" : undefined} />
                 {link.label}
-              </Button>
+              </Link>
             )
           })}
         </nav>
-        <form action="/music" className="relative ml-auto hidden w-full max-w-xs md:block">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            name="q"
-            placeholder="Search songs"
-            className="h-8 w-full rounded-lg border border-white/10 bg-white/5 pr-3 pl-8 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
-          />
-        </form>
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="mt-auto space-y-4">
           {user ? (
-            <>
-              <Button variant="ghost" render={<Link href="/projects" />}>
-                Projects
-              </Button>
-              <Button variant="ghost" render={<Link href="/saved" />}>
-                Saved
-              </Button>
-              <Button variant="outline" onClick={() => void logout()}>
+            <div className="px-1 text-sm">
+              <p className="truncate font-medium">{user.first_name || user.text || user.email}</p>
+              <button className="mt-1 text-muted-foreground hover:text-foreground" onClick={() => void logout()}>
                 Log out
-              </Button>
-            </>
+              </button>
+            </div>
           ) : (
-            <>
-              <Button variant="ghost" render={<Link href="/account" />}>
-                Log in
-              </Button>
-              <Button render={<Link href="/account/signup" />}>Sign up</Button>
-            </>
+            <Link href="/account" className="block px-1 text-sm font-medium text-muted-foreground hover:text-foreground">
+              Log in
+            </Link>
+          )}
+          {subscribed ? null : (
+            <div className="rounded-2xl bg-sunset p-5 text-primary-foreground">
+              <p className="font-display text-lg font-bold">Go unlimited</p>
+              <p className="mt-1 text-sm opacity-80">30 days free, then $15/mo.</p>
+              <Link
+                href="/account/billing"
+                className="mt-4 inline-block rounded-full bg-dusk px-4 py-2 text-sm font-semibold text-cream"
+              >
+                Start trial
+              </Link>
+            </div>
           )}
         </div>
-        <Button
-          className="ml-auto md:hidden"
-          variant="ghost"
-          size="icon"
-          aria-label="Menu"
-          onClick={() => setOpen((value) => !value)}
-        >
-          <Menu />
-        </Button>
-      </div>
-      {open ? (
-        <div className="grid gap-1 border-t border-white/10 px-4 py-3 md:hidden">
-          <form action="/music" className="mb-2">
-            <input
-              name="q"
-              placeholder="Search songs"
-              className="h-9 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm outline-none"
-            />
-          </form>
-          {[
-            ...links,
-            { href: "/projects", label: "Projects" },
-            { href: "/saved", label: "Saved" },
-            { href: "/downloads", label: "Downloads" },
-            { href: "/account", label: user ? "Account" : "Log in" },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-lg px-2 py-2 text-sm"
-              onClick={() => setOpen(false)}
-            >
-              {link.label}
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="sticky top-0 z-30 border-b border-border bg-background/90 px-4 py-3 backdrop-blur md:static md:border-0 md:bg-transparent md:px-10 md:pt-8 md:pb-0">
+          <div className="flex items-center gap-3 md:hidden">
+            <Link href="/" className="shrink-0">
+              <img src="/brand/logo-cream.svg" alt="Chill Sounds" className="h-7 w-auto" />
             </Link>
-          ))}
-          {user ? (
-            <button className="rounded-lg px-2 py-2 text-left text-sm" onClick={() => void logout()}>
-              Log out
+            <button
+              className="ml-auto grid size-9 place-items-center rounded-full text-foreground"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((value) => !value)}
+            >
+              {open ? <X size={18} /> : <Menu size={18} />}
             </button>
+          </div>
+          {showSearch ? (
+            <form action="/music" className="mt-3 flex items-center gap-3 rounded-full border border-border bg-card px-5 py-3 md:mt-0">
+              <Search size={18} className="text-muted-foreground" />
+              <input
+                name="q"
+                placeholder="Search moods, genres, instruments…"
+                className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              />
+            </form>
+          ) : null}
+          {open ? (
+            <nav className="mt-3 grid gap-1 md:hidden">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="rounded-xl px-3 py-2 text-sm"
+                  onClick={() => setOpen(false)}
+                >
+                  {link.label}
+                </Link>
+              ))}
+              {user ? (
+                <button className="rounded-xl px-3 py-2 text-left text-sm" onClick={() => void logout()}>
+                  Log out
+                </button>
+              ) : (
+                <Link href="/account" className="rounded-xl px-3 py-2 text-sm" onClick={() => setOpen(false)}>
+                  Log in
+                </Link>
+              )}
+            </nav>
           ) : null}
         </div>
-      ) : null}
-    </header>
+        {children}
+      </div>
+    </div>
   )
 }

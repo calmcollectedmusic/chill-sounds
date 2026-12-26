@@ -40,8 +40,8 @@ export function ProjectsView() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <h1 className="text-3xl font-semibold">Projects</h1>
+      <div className="mx-auto max-w-lg py-16 text-center">
+        <h1 className="text-4xl font-bold">Projects</h1>
         <p className="mt-3 text-sm text-muted-foreground">Log in to build sets of songs for a film, podcast, or edit.</p>
         <Button className="mt-6" render={<Link href="/account" />}>
           Log in
@@ -55,10 +55,10 @@ export function ProjectsView() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="text-3xl font-semibold">Projects</h1>
+    <div>
+      <h1 className="text-4xl font-bold">Projects</h1>
       <form
-        className="mt-6 grid gap-3 rounded-2xl border border-white/10 p-4 sm:grid-cols-[1fr_1fr_auto]"
+        className="mt-6 grid gap-3 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[1fr_1fr_auto]"
         onSubmit={async (event) => {
           event.preventDefault()
           if (!name.trim()) return

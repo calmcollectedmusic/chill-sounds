@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import { Pause, Play } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -17,19 +18,27 @@ export function PlaySongs({
   songs,
   label = "Play",
   size = "default",
+  className,
+  children,
 }: {
   songs: Song[]
   label?: string
   size?: "default" | "lg"
+  className?: string
+  children?: ReactNode
 }) {
   const player = usePlayer()
   const queue = playableSongs(songs)
   if (!queue.length) return null
   const active = player.current?.id === queue[0].id && player.playing
   return (
-    <Button size={size} onClick={() => player.play(queue[0], queue)}>
-      {active ? <Pause /> : <Play />}
-      {label}
+    <Button size={size} className={className} onClick={() => player.play(queue[0], queue)}>
+      {children || (
+        <>
+          {active ? <Pause /> : <Play />}
+          {label}
+        </>
+      )}
     </Button>
   )
 }

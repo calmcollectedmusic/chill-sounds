@@ -12,22 +12,20 @@ export function PlaylistCard({
 }) {
   const count = playlist.song?.length
   return (
-    <Link href={playlistPath(playlist)} className="group min-w-44">
-      <div className="relative aspect-square overflow-hidden rounded-2xl bg-card ring-1 ring-white/10">
+    <Link href={playlistPath(playlist)} className="group min-w-0 text-left">
+      <div className="relative overflow-hidden rounded-2xl bg-card">
         <Cover
           src={playlist.image}
           alt=""
-          className="size-full transition duration-500 group-hover:scale-105"
+          className="aspect-square w-full object-cover transition duration-500 group-hover:scale-105"
         />
         <PlayPlaylistButton
           id={playlist.id}
-          className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition group-hover:opacity-100"
+          className="absolute right-3 bottom-3 grid size-10 translate-y-2 place-items-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-glow transition group-hover:translate-y-0 group-hover:opacity-100"
         />
       </div>
-      <p className="mt-3 truncate text-sm font-medium">{playlist.name}</p>
-      <p className="truncate text-xs tracking-wide text-muted-foreground uppercase">
-        {count ? `${count} tracks` : playlist.description || "Playlist"}
-      </p>
+      <p className="mt-3 truncate text-sm font-semibold">{playlist.name}</p>
+      {count ? <p className="truncate text-xs text-muted-foreground">{count} tracks</p> : null}
     </Link>
   )
 }

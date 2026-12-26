@@ -67,29 +67,22 @@ async function BrowseContent({
   const groups = groupTaxonomy(mode, hits)
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-8">
+    <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold">{modeLabel[mode]}</h1>
+          <h1 className="text-4xl font-bold">{modeLabel[mode]}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Pick a {mode} to filter the catalog.
           </p>
         </div>
-        <form action="/music" className="w-full max-w-xs">
-          <input
-            name="q"
-            placeholder="Search songs"
-            className="h-9 w-full rounded-lg border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-primary"
-          />
-        </form>
       </div>
       <div className="flex gap-2">
         {modes.map((item) => (
           <Link
             key={item}
             href={`/browse/${item}`}
-            className={`rounded-full px-3 py-1 text-sm ${
-              item === mode ? "bg-primary text-primary-foreground" : "bg-white/5 text-muted-foreground"
+            className={`rounded-full px-4 py-2 text-sm font-medium ${
+              item === mode ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
             }`}
           >
             {modeLabel[item]}
@@ -148,7 +141,7 @@ function tagHref(item: Taxonomy) {
 function TaxonomyCard({ item }: { item: Taxonomy }) {
   return (
     <Link href={tagHref(item)} className="group">
-      <div className="aspect-square overflow-hidden rounded-2xl bg-card ring-1 ring-white/10">
+      <div className="aspect-square overflow-hidden rounded-2xl bg-card">
         <Cover src={item.image} alt="" className="size-full transition duration-500 group-hover:scale-105" />
       </div>
       <p className="mt-2 truncate text-sm">{item.name}</p>

@@ -38,7 +38,7 @@ export function DownloadDialog({
               <button
                 key={format.type}
                 type="button"
-                className="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-3 py-5 text-center transition hover:border-primary/50 hover:bg-primary/15"
+                className="cursor-pointer rounded-2xl border border-border bg-card px-3 py-5 text-center transition hover:border-primary/50 hover:bg-primary/15"
                 onClick={() => {
                   if (!track) return
                   player.download(track, format.type)

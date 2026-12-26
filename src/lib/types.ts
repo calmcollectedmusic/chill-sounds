@@ -82,8 +82,11 @@ export type Slide = {
   url?: string | null
   target?: string | null
   color_mode?: string | null
+  block_mode?: string | null
+  order?: number | null
   featured?: string | number | null
   active?: string | number | null
+  options?: { id?: string; text?: string } | null
 }
 
 export type Artist = {

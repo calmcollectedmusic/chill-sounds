@@ -41,10 +41,10 @@ export function ArtistSearch() {
   }, [query])
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-semibold">Artists</h1>
+          <h1 className="text-4xl font-bold">Artists</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {loading ? "Searching" : `${count.toLocaleString()} artists`}
           </p>
@@ -53,7 +53,7 @@ export function ArtistSearch() {
           value={text}
           onChange={(event) => setText(event.target.value)}
           placeholder="Search artists"
-          className="h-10 w-full max-w-xs rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-primary"
+          className="h-11 w-full max-w-xs rounded-full border border-border bg-card px-4 text-sm outline-none focus:border-primary"
         />
       </div>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
@@ -62,7 +62,7 @@ export function ArtistSearch() {
             <Cover
               src={artist.image}
               alt=""
-              className="aspect-square w-full rounded-full ring-1 ring-white/10 transition duration-500 group-hover:scale-[1.03]"
+              className="aspect-square w-full rounded-full ring-1 ring-border transition duration-500 group-hover:scale-[1.03]"
             />
             <p className="mt-3 truncate text-center text-sm">{artist.name}</p>
           </Link>

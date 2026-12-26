@@ -1,6 +1,6 @@
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-muted-foreground">
+    <div className="py-16 text-sm text-muted-foreground">
       Loading the catalog…
     </div>
   )

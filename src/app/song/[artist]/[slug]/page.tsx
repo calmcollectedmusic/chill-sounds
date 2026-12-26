@@ -54,13 +54,13 @@ async function SongContent({
   ].filter((row) => row[1])
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8">
-      <div className="overflow-hidden rounded-3xl border border-white/10 bg-card">
+    <div className="max-w-4xl">
+      <div className="overflow-hidden rounded-3xl border border-border bg-card">
         <div className="grid gap-6 p-6 sm:grid-cols-[220px_minmax(0,1fr)] sm:p-8">
           <Cover src={song.image || song.thumb} alt="" className="aspect-square w-full rounded-2xl" />
           <div>
             <p className="text-xs tracking-[0.2em] text-primary uppercase">Song</p>
-            <h1 className="mt-2 text-4xl font-semibold tracking-tight">{song.name}</h1>
+            <h1 className="mt-2 text-4xl font-bold">{song.name}</h1>
             <div className="mt-5">
               <PlaySongs songs={[song]} label="Play" />
             </div>
@@ -86,7 +86,7 @@ async function SongContent({
                   <Link
                     key={tag.id}
                     href={`/music?tag=${encodeURIComponent(tag.id)}&name=${encodeURIComponent(tag.text)}`}
-                    className="rounded-full bg-white/5 px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                    className="rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
                   >
                     {tag.text}
                   </Link>

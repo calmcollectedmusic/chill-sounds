@@ -5,21 +5,20 @@ import { Suspense } from "react"
 import { PlayerBar } from "@/components/player/player-bar"
 import { PlayerProvider, usePlayer } from "@/components/player/player-provider"
 import { SiteFooter } from "@/components/site-footer"
-import { SiteHeader } from "@/components/site-header"
+import { SiteFrame } from "@/components/site-header"
 import { Toaster } from "@/components/ui/sonner"
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <PlayerProvider>
-      <div className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="h-16 border-b border-white/10" />}>
-          <SiteHeader />
-        </Suspense>
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
-        <PlayerSpacer />
-        <PlayerBar />
-      </div>
+      <Suspense fallback={<div className="min-h-screen bg-background" />}>
+        <SiteFrame>
+          <main className="flex-1 px-4 py-6 md:px-10 md:py-8">{children}</main>
+          <SiteFooter />
+          <PlayerSpacer />
+        </SiteFrame>
+      </Suspense>
+      <PlayerBar />
       <Toaster theme="dark" />
     </PlayerProvider>
   )

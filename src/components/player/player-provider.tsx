@@ -344,10 +344,17 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
               complete songs, save them, and build projects.
             </DialogDescription>
           </DialogHeader>
-          <Button render={<Link href="/account/signup" />} className="w-full">
+          <Button
+            render={<Link href="/account/signup" onClick={() => setSignupOpen(false)} />}
+            className="w-full"
+          >
             Sign up
           </Button>
-          <Button variant="outline" render={<Link href="/account" />} className="w-full">
+          <Button
+            variant="outline"
+            render={<Link href="/account" onClick={() => setSignupOpen(false)} />}
+            className="w-full"
+          >
             Log in
           </Button>
         </DialogContent>

@@ -51,12 +51,12 @@ export function ProjectView({ id }: { id: string }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div>
       <header className="mb-6 flex items-end gap-4">
         <Cover src={project?.image} alt="" className="size-24 rounded-2xl" />
         <div>
           <p className="text-xs tracking-[0.2em] text-primary uppercase">Project</p>
-          <h1 className="text-3xl font-semibold">{project?.name || "Project"}</h1>
+          <h1 className="text-4xl font-bold">{project?.name || "Project"}</h1>
           {project?.description ? <p className="mt-2 text-sm text-muted-foreground">{project.description}</p> : null}
         </div>
         <div className="ml-auto">

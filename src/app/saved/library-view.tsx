@@ -53,8 +53,8 @@ export function LibraryView({
   }
   if (!user) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <h1 className="text-3xl font-semibold">{title}</h1>
+      <div className="mx-auto max-w-lg py-16 text-center">
+        <h1 className="text-4xl font-bold">{title}</h1>
         <p className="mt-3 text-sm text-muted-foreground">Log in to see songs saved on your account.</p>
         <Button className="mt-6" render={<Link href="/account" />}>
           Log in
@@ -68,9 +68,9 @@ export function LibraryView({
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8">
+    <div>
       <div className="mb-4 flex items-end justify-between">
-        <h1 className="text-3xl font-semibold">{title}</h1>
+        <h1 className="text-4xl font-bold">{title}</h1>
         <PlaySongs songs={songs} />
       </div>
       <TrackTable songs={songs} empty={empty} />

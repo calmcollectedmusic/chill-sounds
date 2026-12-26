@@ -19,14 +19,14 @@ export function AuthCard({
   children: React.ReactNode
 }) {
   return (
-    <div className="mx-auto grid min-h-[70vh] max-w-5xl items-center gap-10 px-4 py-16 md:grid-cols-2">
+    <div className="grid items-center gap-10 py-10 md:grid-cols-2">
       <div>
-        <img src="/logo.svg" alt="" className="h-8" />
-        <h1 className="mt-8 max-w-sm text-4xl font-semibold tracking-tight">
+        <img src="/brand/logo-cream.svg" alt="" className="h-8" />
+        <h1 className="mt-8 max-w-sm text-4xl font-bold tracking-tight">
           Music for focus, film, and quiet rooms.
         </h1>
       </div>
-      <div className="rounded-3xl border border-white/10 bg-card/80 p-6">
+      <div className="rounded-3xl border border-border bg-card p-6">
         <h2 className="text-2xl font-semibold">{title}</h2>
         <div className="mt-5">{children}</div>
       </div>
@@ -86,7 +86,7 @@ export function LoginForm() {
         </Link>
       </p>
       <p className="mt-4 text-xs leading-5 text-muted-foreground">
-        Google sign-in still finishes on the current site. Stripe billing stays there until the next phase.
+        Google sign-in still finishes on the current site.
       </p>
       <a
         className="mt-2 inline-block text-sm text-primary"

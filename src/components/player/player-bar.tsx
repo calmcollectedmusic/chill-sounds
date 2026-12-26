@@ -31,8 +31,8 @@ export function PlayerBar() {
   const song = player.current
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto grid max-w-7xl items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1.1fr)_minmax(220px,1.4fr)_auto]">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-dusk/95 backdrop-blur-xl">
+      <div className="grid items-center gap-3 px-4 py-3 md:grid-cols-[minmax(0,1.1fr)_minmax(220px,1.4fr)_auto] md:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Cover src={song.thumb || song.image} alt="" className="size-12 shrink-0 rounded-lg" />
           <div className="min-w-0">

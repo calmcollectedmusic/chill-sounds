@@ -69,10 +69,10 @@ export function SiteFooter() {
   }, [])
 
   return (
-    <footer className="border-t border-white/10 px-4 py-10 text-sm text-muted-foreground">
-      <div className="mx-auto grid max-w-7xl gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
+    <footer className="border-t border-border px-4 py-10 text-sm text-muted-foreground md:px-10">
+      <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
         <Link href="/" className="h-fit">
-          <img src="/logo.svg" alt="Chill Sounds" className="h-8 w-auto opacity-80" />
+          <img src="/brand/logo-cream.svg" alt="Chill Sounds" className="h-8 w-auto opacity-80" />
         </Link>
         {columns.map((column) => (
           <section key={column.title}>
@@ -95,7 +95,7 @@ export function SiteFooter() {
           </section>
         ))}
       </div>
-      <div className="mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-4">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
         <div className="flex gap-4">
           {socials.map((social) => (
             <a key={social.label} href={social.href} target="_blank" rel="noreferrer" className="hover:text-primary">

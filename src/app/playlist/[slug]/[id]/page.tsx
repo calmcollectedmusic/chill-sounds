@@ -43,12 +43,12 @@ async function PlaylistContent({
   const songs = await playlistSongs(playlist.id)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div>
       <header className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end">
         <Cover src={playlist.image} alt="" className="size-48 rounded-3xl shadow-2xl" />
         <div>
           <p className="text-xs tracking-[0.2em] text-primary uppercase">Playlist</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{playlist.name}</h1>
+          <h1 className="mt-2 text-4xl font-bold">{playlist.name}</h1>
           {playlist.description ? (
             <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{playlist.description}</p>
           ) : null}

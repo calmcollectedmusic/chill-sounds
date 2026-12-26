@@ -61,12 +61,12 @@ async function ArtistContent({ params }: { params: Promise<{ id: string }> }) {
   const songs = rows.map((row) => row.song)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div>
       <header className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end">
         <Cover src={artist.image} alt="" className="size-48 rounded-full shadow-2xl" />
         <div>
           <p className="text-xs tracking-[0.2em] text-primary uppercase">Artist</p>
-          <h1 className="mt-2 text-4xl font-semibold tracking-tight">{artist.name}</h1>
+          <h1 className="mt-2 text-4xl font-bold">{artist.name}</h1>
           {artist.body ? <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{artist.body}</p> : null}
           <div className="mt-4">
             <PlaySongs songs={songs} label="Play artist" />
@@ -79,7 +79,7 @@ async function ArtistContent({ params }: { params: Promise<{ id: string }> }) {
           <TrackTable songs={songs} showAlbum rowIds={rows.map((row) => row.anchor)} />
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">No albums are available for this artist.</p>
+        <p className="text-sm text-muted-foreground">No tracks are available for this artist.</p>
       )}
     </div>
   )

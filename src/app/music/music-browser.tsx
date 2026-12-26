@@ -146,13 +146,13 @@ export function MusicBrowser({
   }
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="space-y-4">
-        <div className="grid grid-cols-4 gap-1 rounded-xl bg-white/5 p-1">
+        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-card p-1">
           {(["genre", "mood", "instrument", "advanced"] as const).map((item) => (
             <button
               key={item}
-              className={`rounded-lg px-0.5 py-1.5 text-center text-[11px] leading-4 whitespace-nowrap ${
+              className={`rounded-xl px-0.5 py-1.5 text-center text-[11px] leading-4 whitespace-nowrap ${
                 panel === item ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => setPanel((current) => (current === item ? null : item))}
@@ -162,7 +162,7 @@ export function MusicBrowser({
           ))}
         </div>
         {panel && panel !== "advanced" ? (
-          <div className="max-h-80 space-y-1 overflow-auto rounded-2xl border border-white/10 p-2">
+          <div className="max-h-80 space-y-1 overflow-auto rounded-2xl border border-border bg-card p-2">
             {lists[panel].map((item) => {
               const id = item.slug || item.id
               const active = tags.some((tag) => tag.id === id)
@@ -170,7 +170,7 @@ export function MusicBrowser({
                 <button
                   key={item.id}
                   className={`block w-full rounded-lg px-2 py-1.5 text-left text-sm ${
-                    active ? "bg-primary/20 text-primary" : "hover:bg-white/5"
+                    active ? "bg-primary/20 text-primary" : "hover:bg-accent"
                   }`}
                   onClick={() => toggleTag(item)}
                 >
@@ -181,7 +181,7 @@ export function MusicBrowser({
           </div>
         ) : null}
         {panel === "advanced" ? (
-          <div className="space-y-4 rounded-2xl border border-white/10 p-3">
+          <div className="space-y-4 rounded-2xl border border-border bg-card p-3">
             <label className="block text-xs tracking-wide text-muted-foreground uppercase">
               BPM {bpm.min}–{bpm.max}
               <span className="mt-2 flex gap-2">
@@ -191,7 +191,7 @@ export function MusicBrowser({
                   max={300}
                   value={bpm.min}
                   onChange={(event) => setBpm((current) => ({ ...current, min: Number(event.target.value) }))}
-                  className="h-8 w-full rounded-lg border border-white/10 bg-transparent px-2 text-sm"
+                  className="h-8 w-full rounded-lg border border-border bg-transparent px-2 text-sm"
                 />
                 <input
                   type="number"
@@ -199,7 +199,7 @@ export function MusicBrowser({
                   max={300}
                   value={bpm.max}
                   onChange={(event) => setBpm((current) => ({ ...current, max: Number(event.target.value) }))}
-                  className="h-8 w-full rounded-lg border border-white/10 bg-transparent px-2 text-sm"
+                  className="h-8 w-full rounded-lg border border-border bg-transparent px-2 text-sm"
                 />
               </span>
             </label>
@@ -208,7 +208,7 @@ export function MusicBrowser({
                 <button
                   key={item}
                   className={`rounded-full px-2 py-1 text-xs capitalize ${
-                    vocal === item ? "bg-secondary" : "bg-white/5 text-muted-foreground"
+                    vocal === item ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground"
                   }`}
                   onClick={() => setVocal(item)}
                 >
@@ -225,7 +225,7 @@ export function MusicBrowser({
                     return (
                       <button
                         key={key.id}
-                        className={`rounded-md py-1 text-xs ${active ? "bg-primary text-primary-foreground" : "bg-white/5"}`}
+                        className={`rounded-full py-1 text-xs ${active ? "bg-primary text-primary-foreground" : "bg-secondary"}`}
                         onClick={() =>
                           setKeys((current) =>
                             current.includes(key.id)
@@ -250,12 +250,12 @@ export function MusicBrowser({
             value={text}
             onChange={(event) => setText(event.target.value)}
             placeholder="Song, artist, or mood"
-            className="h-10 min-w-52 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-sm outline-none focus:border-primary"
+            className="h-11 min-w-52 flex-1 rounded-full border border-border bg-card px-4 text-sm outline-none focus:border-primary"
           />
           <select
             value={sort}
             onChange={(event) => setSort(event.target.value as (typeof sorts)[number]["id"])}
-            className="h-10 rounded-xl border border-white/10 bg-card px-3 text-sm"
+            className="h-11 rounded-full border border-border bg-card px-4 text-sm"
           >
             {sorts.map((item) => (
               <option key={item.id} value={item.id}>
